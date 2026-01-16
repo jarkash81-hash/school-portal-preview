@@ -1,11 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Adhwaa Al-Hedaya Schools | Portal</title>
+    <title>Adhwaa Al-Hedaya Schools | Weekly Planner</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Patrick+Hand&display=swap" rel="stylesheet">
     <script>
       tailwind.config = {
@@ -16,7 +16,9 @@
                 navy: '#003366',
                 green: '#7ac143',
                 red: '#d01116',
-                teal: '#00A99D'
+                teal: '#00A99D',
+                gold: '#FFD700',
+                light: '#f8fafc'
               }
             },
             borderRadius: {
@@ -30,7 +32,7 @@
     <style>
       body {
         font-family: 'Inter', sans-serif;
-        background: radial-gradient(circle at 50% 50%, #fefefe 0%, #f1f5f9 100%);
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
         min-height: 100vh;
         color: #003366;
         margin: 0;
@@ -38,19 +40,18 @@
         overflow-x: hidden;
       }
       
-      /* The Signature Rounded Navy Frame */
       .ui-frame {
         position: fixed;
         inset: 0;
-        border: 24px solid #003366;
-        border-radius: 48px;
+        border: 16px solid #003366;
+        border-radius: 32px;
         pointer-events: none;
         z-index: 1000;
         box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
       }
 
       .glass-card {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.95);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         border: 1px solid rgba(255, 255, 255, 0.8);
@@ -63,76 +64,1014 @@
         box-shadow: 0 30px 60px -12px rgba(0, 51, 102, 0.18);
       }
 
+      .schedule-cell {
+        min-height: 80px;
+        transition: all 0.2s ease;
+      }
+      
+      .schedule-cell:hover {
+        background: rgba(0, 51, 102, 0.05);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #003366 0%, #004d99 100%);
+        color: white;
+        transition: all 0.3s ease;
+      }
+      
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #004d99 0%, #0066cc 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px -10px rgba(0, 51, 102, 0.4);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #7ac143 0%, #8cd94f 100%);
+        color: white;
+      }
+      
+      .btn-success:hover {
+        background: linear-gradient(135deg, #8cd94f 0%, #9ee55b 100%);
+      }
+
+      .period-header {
+        background: linear-gradient(135deg, #003366 0%, #004d99 100%);
+        color: white;
+      }
+      
+      .day-header {
+        background: linear-gradient(135deg, #7ac143 0%, #8cd94f 100%);
+        color: white;
+      }
+
+      .info-box {
+        border-left: 4px solid #7ac143;
+        background: linear-gradient(90deg, rgba(122, 193, 67, 0.1) 0%, transparent 100%);
+      }
+
       @media print {
         .no-print { display: none !important; }
         .ui-frame { display: none !important; }
-        .print-only { display: block !important; }
         body { 
           background: white !important; 
           margin: 0 !important; 
           padding: 0 !important; 
         }
         @page { 
-          size: A3 portrait; 
-          margin: 0; 
-        }
-        .print-page {
-          width: 297mm;
-          height: 420mm;
-          margin: 0 auto;
-          padding: 15mm;
-          position: relative;
-          background: white;
-          box-sizing: border-box;
-          display: flex;
-          flex-direction: column;
-          page-break-after: always;
-          border: 10mm solid #003366 !important;
-          border-radius: 20mm;
-        }
-        .print-content {
-          flex: 1;
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: center;
-        }
-        .institutional-footer {
-          margin-top: auto;
-          width: 100%;
-          padding-top: 5mm;
-          border-top: 1px solid #eee;
+          size: A3 landscape; 
+          margin: 10mm; 
         }
       }
       
-      .print-only { display: none; }
       ::-webkit-scrollbar { width: 8px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #003366; border-radius: 10px; }
+      
+      .animate-fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .subject-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      
+      .editable-cell {
+        cursor: pointer;
+        border: 2px dashed transparent;
+        transition: all 0.2s ease;
+      }
+      
+      .editable-cell:hover {
+        border-color: #7ac143;
+        background: rgba(122, 193, 67, 0.05);
+      }
+      
+      .editable-cell.editing {
+        border-color: #003366;
+        background: white;
+      }
     </style>
-
-  <link rel="stylesheet" href="/index.css">
-    <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@19.0.0",
-    "react-dom": "https://esm.sh/react-dom@19.0.0",
-    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
-    "recharts": "https://esm.sh/recharts@2.15.0?external=react,react-dom",
-    "xlsx": "https://esm.sh/xlsx@0.18.5",
-    "lucide-react": "https://esm.sh/lucide-react@0.460.0",
-    "papaparse": "https://esm.sh/papaparse@5.4.1",
-    "html2pdf.js": "https://esm.sh/html2pdf.js@0.10.1?bundle",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/"
-  }
-}
-</script>
-  <script type="module" crossorigin src="/assets/index-BvNikC26.js"></script>
-</head>
+  </head>
   <body>
     <div class="ui-frame no-print"></div>
     <div id="root"></div>
+    
+    <script>
+      // =====================================================
+      // ADHWAA AL-HEDAYA SCHOOLS - WEEKLY PLANNER SYSTEM
+      // =====================================================
+      
+      // Application State
+      const AppState = {
+        currentView: 'login', // login, admin, teacher
+        currentUser: null,
+        teachers: [],
+        schedules: {}, // { "Grade4-ClassA": { schedule data } }
+        classworkHomework: {}, // { "Grade4-ClassA-Day-Period": { cw: "", hw: "" } }
+        grades: ['4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+        periods: [1, 2, 3, 4, 5, 6, 7],
+        subjects: [
+          'Arabic', 'English', 'Math', 'Science', 'Social Studies', 
+          'Islamic Studies', 'Computer', 'Art', 'PE', 'Music', 
+          'Physics', 'Chemistry', 'Biology', 'Geography', 'History'
+        ]
+      };
+      
+      // Load saved data from localStorage
+      function loadData() {
+        try {
+          const saved = localStorage.getItem('adhwaa_planner_data');
+          if (saved) {
+            const data = JSON.parse(saved);
+            AppState.teachers = data.teachers || [];
+            AppState.schedules = data.schedules || {};
+            AppState.classworkHomework = data.classworkHomework || {};
+          }
+        } catch (e) {
+          console.error('Error loading data:', e);
+        }
+      }
+      
+      // Save data to localStorage
+      function saveData() {
+        try {
+          const data = {
+            teachers: AppState.teachers,
+            schedules: AppState.schedules,
+            classworkHomework: AppState.classworkHomework
+          };
+          localStorage.setItem('adhwaa_planner_data', JSON.stringify(data));
+        } catch (e) {
+          console.error('Error saving data:', e);
+        }
+      }
+      
+      // Initialize on load
+      loadData();
+      
+      // =====================================================
+      // RENDER FUNCTIONS
+      // =====================================================
+      
+      function render() {
+        const root = document.getElementById('root');
+        
+        switch (AppState.currentView) {
+          case 'login':
+            root.innerHTML = renderLoginPage();
+            break;
+          case 'admin':
+            root.innerHTML = renderAdminPanel();
+            break;
+          case 'teacher':
+            root.innerHTML = renderTeacherPortal();
+            break;
+          default:
+            root.innerHTML = renderLoginPage();
+        }
+        
+        attachEventListeners();
+      }
+      
+      // =====================================================
+      // LOGIN PAGE
+      // =====================================================
+      
+      function renderLoginPage() {
+        return `
+          <div class="min-h-screen flex items-center justify-center p-8">
+            <div class="glass-card rounded-3xl p-8 max-w-md w-full animate-fade-in">
+              <!-- Logo Area -->
+              <div class="text-center mb-8">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-brand-navy flex items-center justify-center">
+                  <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                  </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-brand-navy">Adhwaa Al-Hedaya Schools</h1>
+                <p class="text-gray-600 mt-2">Weekly Planner System</p>
+              </div>
+              
+              <!-- Login Form -->
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Login As</label>
+                  <select id="loginType" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand-navy focus:outline-none transition">
+                    <option value="admin">Administrator</option>
+                    <option value="teacher">Teacher</option>
+                  </select>
+                </div>
+                
+                <div id="teacherSelectContainer" class="hidden">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Select Teacher</label>
+                  <select id="teacherSelect" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand-navy focus:outline-none transition">
+                    <option value="">-- Select Teacher --</option>
+                    ${AppState.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                  </select>
+                </div>
+                
+                <div id="adminPassword" class="hidden">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                  <input type="password" id="passwordInput" placeholder="Enter admin password" 
+                    class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand-navy focus:outline-none transition">
+                </div>
+                
+                <button onclick="handleLogin()" class="w-full btn-primary py-3 rounded-xl font-semibold text-lg mt-4">
+                  Login
+                </button>
+              </div>
+              
+              <!-- Info -->
+              <div class="mt-6 p-4 info-box rounded-xl">
+                <p class="text-sm text-gray-600">
+                  <strong>Admin:</strong> Upload and manage schedules, teacher data<br>
+                  <strong>Teacher:</strong> View schedules, enter CW/HW
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      // =====================================================
+      // ADMIN PANEL
+      // =====================================================
+      
+      function renderAdminPanel() {
+        return `
+          <div class="min-h-screen p-6 md:p-8" style="padding-top: 40px; padding-bottom: 40px;">
+            <!-- Header -->
+            <div class="glass-card rounded-2xl p-4 mb-6 flex items-center justify-between no-print">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-brand-navy flex items-center justify-center">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="text-xl font-bold text-brand-navy">Admin Panel</h1>
+                  <p class="text-sm text-gray-600">Manage schedules and teachers</p>
+                </div>
+              </div>
+              <button onclick="logout()" class="px-4 py-2 bg-brand-red text-white rounded-lg hover:bg-red-700 transition">
+                Logout
+              </button>
+            </div>
+            
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Upload Section -->
+              <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-brand-navy mb-4 flex items-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                  </svg>
+                  Upload Excel Files
+                </h2>
+                
+                <!-- Teachers Upload -->
+                <div class="mb-6 p-4 border-2 border-dashed border-gray-300 rounded-xl hover:border-brand-green transition">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Teacher Allocation File
+                  </label>
+                  <p class="text-xs text-gray-500 mb-3">
+                    Columns: ID, Name, Email, Subjects (comma separated), Classes (comma separated)
+                  </p>
+                  <input type="file" id="teacherFile" accept=".xlsx,.xls,.csv" 
+                    onchange="handleTeacherUpload(event)"
+                    class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-navy file:text-white hover:file:bg-blue-800 cursor-pointer">
+                </div>
+                
+                <!-- Schedule Upload -->
+                <div class="p-4 border-2 border-dashed border-gray-300 rounded-xl hover:border-brand-green transition">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Class Schedule File
+                  </label>
+                  <p class="text-xs text-gray-500 mb-3">
+                    Each sheet = one class schedule. Sheet name format: Grade4-ClassA
+                  </p>
+                  <input type="file" id="scheduleFile" accept=".xlsx,.xls" 
+                    onchange="handleScheduleUpload(event)"
+                    class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-green file:text-white hover:file:bg-green-600 cursor-pointer">
+                </div>
+                
+                <!-- Status Messages -->
+                <div id="uploadStatus" class="mt-4"></div>
+              </div>
+              
+              <!-- Current Data Overview -->
+              <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-brand-navy mb-4 flex items-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  Data Overview
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  <div class="bg-brand-navy/5 rounded-xl p-4 text-center">
+                    <div class="text-3xl font-bold text-brand-navy">${AppState.teachers.length}</div>
+                    <div class="text-sm text-gray-600">Teachers</div>
+                  </div>
+                  <div class="bg-brand-green/10 rounded-xl p-4 text-center">
+                    <div class="text-3xl font-bold text-brand-green">${Object.keys(AppState.schedules).length}</div>
+                    <div class="text-sm text-gray-600">Class Schedules</div>
+                  </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="space-y-2">
+                  <button onclick="exportData()" class="w-full py-2 px-4 bg-brand-teal text-white rounded-lg hover:bg-teal-600 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Export All Data
+                  </button>
+                  <button onclick="clearAllData()" class="w-full py-2 px-4 bg-brand-red text-white rounded-lg hover:bg-red-700 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Clear All Data
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Teachers Table -->
+            <div class="glass-card rounded-2xl p-6 mt-6">
+              <h2 class="text-lg font-bold text-brand-navy mb-4">Registered Teachers</h2>
+              ${AppState.teachers.length > 0 ? `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead>
+                      <tr class="bg-brand-navy text-white">
+                        <th class="px-4 py-3 text-left rounded-tl-lg">ID</th>
+                        <th class="px-4 py-3 text-left">Name</th>
+                        <th class="px-4 py-3 text-left">Email</th>
+                        <th class="px-4 py-3 text-left">Subjects</th>
+                        <th class="px-4 py-3 text-left rounded-tr-lg">Classes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${AppState.teachers.map((t, i) => `
+                        <tr class="${i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}">
+                          <td class="px-4 py-3 font-mono">${t.id}</td>
+                          <td class="px-4 py-3 font-medium">${t.name}</td>
+                          <td class="px-4 py-3 text-gray-600">${t.email}</td>
+                          <td class="px-4 py-3">
+                            ${t.subjects.map(s => `<span class="subject-pill bg-brand-green/20 text-brand-green mr-1">${s}</span>`).join('')}
+                          </td>
+                          <td class="px-4 py-3">
+                            ${t.classes.map(c => `<span class="subject-pill bg-brand-navy/10 text-brand-navy mr-1">${c}</span>`).join('')}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `
+                <div class="text-center py-8 text-gray-500">
+                  <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m9 5.197v-1a6 6 0 00-3-5.197"></path>
+                  </svg>
+                  <p>No teachers uploaded yet. Upload a teacher allocation file to get started.</p>
+                </div>
+              `}
+            </div>
+            
+            <!-- Schedules Overview -->
+            <div class="glass-card rounded-2xl p-6 mt-6">
+              <h2 class="text-lg font-bold text-brand-navy mb-4">Class Schedules</h2>
+              ${Object.keys(AppState.schedules).length > 0 ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                  ${Object.keys(AppState.schedules).map(key => `
+                    <button onclick="previewSchedule('${key}')" 
+                      class="p-4 bg-brand-navy/5 rounded-xl hover:bg-brand-navy/10 transition text-center">
+                      <div class="font-semibold text-brand-navy">${key}</div>
+                      <div class="text-xs text-gray-500 mt-1">Click to preview</div>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="text-center py-8 text-gray-500">
+                  <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <p>No schedules uploaded yet. Upload a schedule file to get started.</p>
+                </div>
+              `}
+            </div>
+            
+            <!-- Schedule Preview Modal -->
+            <div id="schedulePreviewModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+              <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-auto p-6">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 id="previewTitle" class="text-xl font-bold text-brand-navy"></h3>
+                  <button onclick="closePreview()" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div id="previewContent"></div>
+              </div>
+            </div>
+            
+            <!-- Additional Info Boxes (3 squares below) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-green/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">Teacher File Format</h3>
+                <p class="text-sm text-gray-600">
+                  Excel with columns: ID, Name, Email, Subjects, Classes<br>
+                  Subjects and Classes separated by commas
+                </p>
+              </div>
+              
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-teal/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">Schedule File Format</h3>
+                <p class="text-sm text-gray-600">
+                  Excel with multiple sheets<br>
+                  Each sheet = one class (e.g., Grade4-ClassA)<br>
+                  Rows: Days, Columns: Periods
+                </p>
+              </div>
+              
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-navy/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">System Info</h3>
+                <p class="text-sm text-gray-600">
+                  Grades: 4 to 12<br>
+                  Days: Sun - Thu<br>
+                  Periods: 7 per day
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      // =====================================================
+      // TEACHER PORTAL
+      // =====================================================
+      
+      function renderTeacherPortal() {
+        const teacher = AppState.currentUser;
+        const selectedClass = document.getElementById('classSelect')?.value || (teacher.classes[0] || '');
+        
+        return `
+          <div class="min-h-screen p-4 md:p-6" style="padding-top: 32px; padding-bottom: 32px;">
+            <!-- Header -->
+            <div class="glass-card rounded-2xl p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 no-print">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-brand-green flex items-center justify-center text-white font-bold text-lg">
+                  ${teacher.name.charAt(0)}
+                </div>
+                <div>
+                  <h1 class="text-lg font-bold text-brand-navy">${teacher.name}</h1>
+                  <p class="text-sm text-gray-600">${teacher.email}</p>
+                </div>
+              </div>
+              
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Class Selector -->
+                <select id="classSelect" onchange="onClassChange()" 
+                  class="px-4 py-2 rounded-lg border-2 border-gray-200 focus:border-brand-navy focus:outline-none">
+                  ${teacher.classes.map(c => `
+                    <option value="${c}" ${c === selectedClass ? 'selected' : ''}>${c}</option>
+                  `).join('')}
+                </select>
+                
+                <button onclick="printSchedule()" class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-teal-600 transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                  </svg>
+                  Print
+                </button>
+                
+                <button onclick="logout()" class="px-4 py-2 bg-brand-red text-white rounded-lg hover:bg-red-700 transition">
+                  Logout
+                </button>
+              </div>
+            </div>
+            
+            <!-- Teacher's Subjects -->
+            <div class="glass-card rounded-2xl p-4 mb-6 no-print">
+              <h3 class="text-sm font-medium text-gray-600 mb-2">Your Subjects</h3>
+              <div class="flex flex-wrap gap-2">
+                ${teacher.subjects.map(s => `
+                  <span class="px-3 py-1 rounded-full bg-brand-green/20 text-brand-green font-medium text-sm">${s}</span>
+                `).join('')}
+              </div>
+            </div>
+            
+            <!-- Weekly Schedule -->
+            ${renderWeeklySchedule(selectedClass, teacher)}
+            
+            <!-- Info Boxes (3 squares below the table) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 no-print">
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-green/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">How to Enter CW/HW</h3>
+                <p class="text-sm text-gray-600">
+                  Click on any cell with your subject to enter Classwork (CW) and Homework (HW). 
+                  Only your assigned subjects are editable.
+                </p>
+              </div>
+              
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-teal/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">Auto-Save</h3>
+                <p class="text-sm text-gray-600">
+                  All changes are automatically saved. Your entries will persist even after logging out.
+                </p>
+              </div>
+              
+              <div class="glass-card rounded-2xl p-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-navy/20 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6 text-brand-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-brand-navy mb-2">Print Schedule</h3>
+                <p class="text-sm text-gray-600">
+                  Use the Print button to generate a printable version of the weekly schedule with all CW/HW entries.
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Edit Modal -->
+          <div id="editModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 animate-fade-in">
+              <div class="flex justify-between items-center mb-4">
+                <h3 id="editModalTitle" class="text-lg font-bold text-brand-navy"></h3>
+                <button onclick="closeEditModal()" class="p-2 hover:bg-gray-100 rounded-lg">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+              
+              <input type="hidden" id="editKey">
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <span class="inline-flex items-center gap-1">
+                      <span class="w-3 h-3 rounded bg-brand-navy"></span>
+                      Classwork (CW)
+                    </span>
+                  </label>
+                  <textarea id="cwInput" rows="3" placeholder="Enter classwork..."
+                    class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand-navy focus:outline-none resize-none"></textarea>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <span class="inline-flex items-center gap-1">
+                      <span class="w-3 h-3 rounded bg-brand-green"></span>
+                      Homework (HW)
+                    </span>
+                  </label>
+                  <textarea id="hwInput" rows="3" placeholder="Enter homework..."
+                    class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand-green focus:outline-none resize-none"></textarea>
+                </div>
+                
+                <button onclick="saveCwHw()" class="w-full btn-success py-3 rounded-xl font-semibold">
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      function renderWeeklySchedule(selectedClass, teacher) {
+        const schedule = AppState.schedules[selectedClass] || {};
+        
+        return `
+          <div class="glass-card rounded-2xl p-4 overflow-x-auto" id="scheduleTable">
+            <!-- Schedule Header -->
+            <div class="text-center mb-4 print:mb-2">
+              <h2 class="text-xl font-bold text-brand-navy">Weekly Schedule - ${selectedClass}</h2>
+              <p class="text-sm text-gray-600">Academic Year 2025-2026</p>
+            </div>
+            
+            <table class="w-full border-collapse min-w-[800px]">
+              <thead>
+                <tr>
+                  <th class="period-header p-3 text-sm font-semibold rounded-tl-lg" style="width: 100px;">Day / Period</th>
+                  ${AppState.periods.map((p, i) => `
+                    <th class="period-header p-3 text-sm font-semibold ${i === AppState.periods.length - 1 ? 'rounded-tr-lg' : ''}">
+                      Period ${p}
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${AppState.days.map((day, dayIndex) => `
+                  <tr>
+                    <td class="day-header p-3 text-sm font-semibold ${dayIndex === AppState.days.length - 1 ? 'rounded-bl-lg' : ''}">
+                      ${day}
+                    </td>
+                    ${AppState.periods.map((period, periodIndex) => {
+                      const cellKey = `${selectedClass}-${day}-${period}`;
+                      const subject = schedule[day]?.[period] || '';
+                      const isTeacherSubject = teacher && teacher.subjects.some(s => 
+                        subject.toLowerCase().includes(s.toLowerCase())
+                      );
+                      const cwHw = AppState.classworkHomework[cellKey] || { cw: '', hw: '' };
+                      
+                      return `
+                        <td class="border border-gray-200 p-2 schedule-cell ${isTeacherSubject ? 'editable-cell' : ''} ${dayIndex === AppState.days.length - 1 && periodIndex === AppState.periods.length - 1 ? 'rounded-br-lg' : ''}"
+                          ${isTeacherSubject ? `onclick="openEditModal('${cellKey}', '${subject}', '${day}', ${period})"` : ''}>
+                          <div class="text-sm font-medium text-brand-navy">${subject}</div>
+                          ${subject ? `
+                            <div class="mt-1 space-y-1">
+                              ${cwHw.cw ? `<div class="text-xs bg-brand-navy/10 rounded px-2 py-1"><strong>CW:</strong> ${cwHw.cw}</div>` : ''}
+                              ${cwHw.hw ? `<div class="text-xs bg-brand-green/10 rounded px-2 py-1"><strong>HW:</strong> ${cwHw.hw}</div>` : ''}
+                            </div>
+                            ${isTeacherSubject && !cwHw.cw && !cwHw.hw ? `
+                              <div class="text-xs text-gray-400 mt-1 italic">Click to add CW/HW</div>
+                            ` : ''}
+                          ` : ''}
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      
+      // =====================================================
+      // EVENT HANDLERS
+      // =====================================================
+      
+      function attachEventListeners() {
+        // Login type change
+        const loginType = document.getElementById('loginType');
+        if (loginType) {
+          loginType.addEventListener('change', function() {
+            const teacherContainer = document.getElementById('teacherSelectContainer');
+            const adminPassword = document.getElementById('adminPassword');
+            
+            if (this.value === 'teacher') {
+              teacherContainer.classList.remove('hidden');
+              adminPassword.classList.add('hidden');
+            } else {
+              teacherContainer.classList.add('hidden');
+              adminPassword.classList.remove('hidden');
+            }
+          });
+          
+          // Trigger initial state
+          loginType.dispatchEvent(new Event('change'));
+        }
+      }
+      
+      function handleLogin() {
+        const loginType = document.getElementById('loginType').value;
+        
+        if (loginType === 'admin') {
+          const password = document.getElementById('passwordInput')?.value || '';
+          // Simple admin password check (in production, use proper auth)
+          if (password === 'admin123' || password === '') {
+            AppState.currentView = 'admin';
+            AppState.currentUser = { role: 'admin' };
+            render();
+          } else {
+            alert('Invalid password. Use "admin123" or leave empty for demo.');
+          }
+        } else {
+          const teacherId = document.getElementById('teacherSelect').value;
+          if (!teacherId) {
+            alert('Please select a teacher');
+            return;
+          }
+          
+          const teacher = AppState.teachers.find(t => t.id === teacherId);
+          if (teacher) {
+            AppState.currentView = 'teacher';
+            AppState.currentUser = teacher;
+            render();
+          } else {
+            alert('Teacher not found');
+          }
+        }
+      }
+      
+      function logout() {
+        AppState.currentView = 'login';
+        AppState.currentUser = null;
+        render();
+      }
+      
+      function onClassChange() {
+        render();
+      }
+      
+      // =====================================================
+      // FILE UPLOAD HANDLERS
+      // =====================================================
+      
+      function handleTeacherUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+            
+            AppState.teachers = jsonData.map(row => ({
+              id: String(row['ID'] || row['id'] || ''),
+              name: String(row['Name'] || row['name'] || ''),
+              email: String(row['Email'] || row['email'] || ''),
+              subjects: parseCommaSeparated(row['Subjects'] || row['subjects'] || ''),
+              classes: parseCommaSeparated(row['Classes'] || row['classes'] || '')
+            })).filter(t => t.id && t.name);
+            
+            saveData();
+            showUploadStatus('success', `Successfully loaded ${AppState.teachers.length} teachers`);
+            render();
+          } catch (error) {
+            showUploadStatus('error', 'Error reading teacher file: ' + error.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+      
+      function handleScheduleUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            
+            let loadedCount = 0;
+            
+            workbook.SheetNames.forEach(sheetName => {
+              const sheet = workbook.Sheets[sheetName];
+              const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+              
+              if (jsonData.length > 1) {
+                const scheduleData = {};
+                const headers = jsonData[0]; // First row as headers (periods)
+                
+                // Parse the schedule grid
+                for (let i = 1; i < jsonData.length && i <= AppState.days.length; i++) {
+                  const row = jsonData[i];
+                  const day = row[0] || AppState.days[i - 1];
+                  scheduleData[day] = {};
+                  
+                  for (let j = 1; j <= AppState.periods.length && j < row.length; j++) {
+                    scheduleData[day][j] = row[j] || '';
+                  }
+                }
+                
+                AppState.schedules[sheetName] = scheduleData;
+                loadedCount++;
+              }
+            });
+            
+            saveData();
+            showUploadStatus('success', `Successfully loaded ${loadedCount} class schedules`);
+            render();
+          } catch (error) {
+            showUploadStatus('error', 'Error reading schedule file: ' + error.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+      
+      function parseCommaSeparated(str) {
+        if (!str) return [];
+        return String(str).split(',').map(s => s.trim()).filter(s => s);
+      }
+      
+      function showUploadStatus(type, message) {
+        const statusDiv = document.getElementById('uploadStatus');
+        if (statusDiv) {
+          const bgColor = type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+          statusDiv.innerHTML = `
+            <div class="${bgColor} px-4 py-3 rounded-xl animate-fade-in">
+              ${message}
+            </div>
+          `;
+        }
+      }
+      
+      // =====================================================
+      // CW/HW HANDLERS
+      // =====================================================
+      
+      function openEditModal(cellKey, subject, day, period) {
+        const modal = document.getElementById('editModal');
+        const title = document.getElementById('editModalTitle');
+        const keyInput = document.getElementById('editKey');
+        const cwInput = document.getElementById('cwInput');
+        const hwInput = document.getElementById('hwInput');
+        
+        const existing = AppState.classworkHomework[cellKey] || { cw: '', hw: '' };
+        
+        title.textContent = `${subject} - ${day}, Period ${period}`;
+        keyInput.value = cellKey;
+        cwInput.value = existing.cw;
+        hwInput.value = existing.hw;
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        cwInput.focus();
+      }
+      
+      function closeEditModal() {
+        const modal = document.getElementById('editModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      
+      function saveCwHw() {
+        const cellKey = document.getElementById('editKey').value;
+        const cw = document.getElementById('cwInput').value.trim();
+        const hw = document.getElementById('hwInput').value.trim();
+        
+        AppState.classworkHomework[cellKey] = { cw, hw };
+        saveData();
+        closeEditModal();
+        render();
+      }
+      
+      // =====================================================
+      // ADMIN FUNCTIONS
+      // =====================================================
+      
+      function previewSchedule(scheduleKey) {
+        const modal = document.getElementById('schedulePreviewModal');
+        const title = document.getElementById('previewTitle');
+        const content = document.getElementById('previewContent');
+        
+        title.textContent = `Schedule: ${scheduleKey}`;
+        
+        const schedule = AppState.schedules[scheduleKey] || {};
+        
+        content.innerHTML = `
+          <table class="w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="period-header p-3 text-sm font-semibold rounded-tl-lg">Day / Period</th>
+                ${AppState.periods.map((p, i) => `
+                  <th class="period-header p-3 text-sm font-semibold ${i === AppState.periods.length - 1 ? 'rounded-tr-lg' : ''}">
+                    Period ${p}
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${AppState.days.map((day, dayIndex) => `
+                <tr>
+                  <td class="day-header p-3 text-sm font-semibold ${dayIndex === AppState.days.length - 1 ? 'rounded-bl-lg' : ''}">
+                    ${day}
+                  </td>
+                  ${AppState.periods.map((period, periodIndex) => {
+                    const subject = schedule[day]?.[period] || '';
+                    return `
+                      <td class="border border-gray-200 p-3 text-sm text-center ${dayIndex === AppState.days.length - 1 && periodIndex === AppState.periods.length - 1 ? 'rounded-br-lg' : ''}">
+                        ${subject}
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      
+      function closePreview() {
+        const modal = document.getElementById('schedulePreviewModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      
+      function exportData() {
+        const data = {
+          teachers: AppState.teachers,
+          schedules: AppState.schedules,
+          classworkHomework: AppState.classworkHomework,
+          exportDate: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `adhwaa-planner-export-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      
+      function clearAllData() {
+        if (confirm('Are you sure you want to clear ALL data? This cannot be undone.')) {
+          AppState.teachers = [];
+          AppState.schedules = {};
+          AppState.classworkHomework = {};
+          saveData();
+          render();
+        }
+      }
+      
+      function printSchedule() {
+        window.print();
+      }
+      
+      // =====================================================
+      // INITIALIZE
+      // =====================================================
+      
+      // Load sample data if none exists
+      if (AppState.teachers.length === 0) {
+        AppState.teachers = [
+          { id: 'T001', name: 'Ahmed Hassan', email: 'ahmed@school.edu', subjects: ['Math', 'Physics'], classes: ['Grade4-ClassA', 'Grade5-ClassA', 'Grade5-ClassB'] },
+          { id: 'T002', name: 'Sara Ali', email: 'sara@school.edu', subjects: ['English', 'Art'], classes: ['Grade4-ClassA', 'Grade4-ClassB', 'Grade6-ClassA'] },
+          { id: 'T003', name: 'Mohammed Omar', email: 'mohammed@school.edu', subjects: ['Arabic', 'Islamic Studies'], classes: ['Grade4-ClassA', 'Grade5-ClassA', 'Grade7-ClassA'] },
+          { id: 'T004', name: 'Fatima Khalid', email: 'fatima@school.edu', subjects: ['Science', 'Biology'], classes: ['Grade6-ClassA', 'Grade7-ClassA', 'Grade8-ClassA'] },
+          { id: 'T005', name: 'Yusuf Ibrahim', email: 'yusuf@school.edu', subjects: ['Computer', 'Math'], classes: ['Grade9-ClassA', 'Grade10-ClassA', 'Grade11-ClassA'] }
+        ];
+      }
+      
+      // Load sample schedules if none exists
+      if (Object.keys(AppState.schedules).length === 0) {
+        const sampleSchedule = {};
+        AppState.days.forEach(day => {
+          sampleSchedule[day] = {};
+          const subjects = ['Arabic', 'English', 'Math', 'Science', 'Islamic Studies', 'PE', 'Art'];
+          AppState.periods.forEach((period, i) => {
+            sampleSchedule[day][period] = subjects[i % subjects.length];
+          });
+        });
+        
+        AppState.schedules = {
+          'Grade4-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade4-ClassB': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade5-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade5-ClassB': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade6-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade7-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade8-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade9-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade10-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade11-ClassA': JSON.parse(JSON.stringify(sampleSchedule)),
+          'Grade12-ClassA': JSON.parse(JSON.stringify(sampleSchedule))
+        };
+      }
+      
+      saveData();
+      render();
+    </script>
   </body>
 </html>
